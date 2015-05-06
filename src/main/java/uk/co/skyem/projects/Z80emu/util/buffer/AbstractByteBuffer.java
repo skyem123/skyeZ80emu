@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu.util.buffer;
+package uk.co.skyem.projects.z80emu.util.buffer;
 
 /**
  * Allows you to put in bytes, shorts, ints and longs with different endian modes.<br>

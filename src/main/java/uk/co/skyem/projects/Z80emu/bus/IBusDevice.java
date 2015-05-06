@@ -1,6 +1,6 @@
-package uk.co.skyem.projects.Z80emu.bus;
+package uk.co.skyem.projects.z80emu.bus;
 
-import uk.co.skyem.projects.Z80emu.util.buffer.IByteBuffer;
+import uk.co.skyem.projects.z80emu.util.buffer.IByteBuffer;
 
 /**
  * An object that can connect as a device on the bus.

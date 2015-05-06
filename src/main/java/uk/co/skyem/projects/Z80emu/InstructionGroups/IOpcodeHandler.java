@@ -1,6 +1,6 @@
-package uk.co.skyem.projects.Z80emu.instructionGroups;
+package uk.co.skyem.projects.z80emu.instructionGroups;
 
-import uk.co.skyem.projects.Z80emu.InstructionDecoder;
+import uk.co.skyem.projects.z80emu.InstructionDecoder;
 
 public interface IOpcodeHandler {
 	// abstract static is not allowed...

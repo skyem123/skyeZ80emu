@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu;
+package uk.co.skyem.projects.z80emu;
 
 /**
  * A register is an object that can hold data, in the form of a primitive.
@@ -72,7 +72,7 @@ public abstract class Register<T extends Number> {
 
 		@Override
 		public void setData(Register<?> register) {
-			setData((byte)register.getData());
+			setData((Byte)register.getData());
 		}
 
 		@Override
@@ -157,7 +157,7 @@ public abstract class Register<T extends Number> {
 
 		@Override
 		public void setData(Register<?> register) {
-			setData((short)register.getData());
+			setData((Short)register.getData());
 		}
 
 		@Override

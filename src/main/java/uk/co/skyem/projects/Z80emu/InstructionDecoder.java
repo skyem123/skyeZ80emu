@@ -1,10 +1,8 @@
-package uk.co.skyem.projects.Z80emu;
+package uk.co.skyem.projects.z80emu;
 
-import uk.co.skyem.projects.Z80emu.Register.*;
-import uk.co.skyem.projects.Z80emu.Registers;
-import uk.co.skyem.projects.Z80emu.asm.Arguments;
-import uk.co.skyem.projects.Z80emu.instructionGroups.unprefixedOpcodes.Xis0;
-import uk.co.skyem.projects.Z80emu.util.buffer.IByteBuffer;
+import uk.co.skyem.projects.z80emu.Register.*;
+import uk.co.skyem.projects.z80emu.instructionGroups.unprefixedOpcodes.Xis0;
+import uk.co.skyem.projects.z80emu.util.buffer.IByteBuffer;
 
 public class InstructionDecoder {
 	private IByteBuffer memoryBuffer;
@@ -41,7 +39,7 @@ public class InstructionDecoder {
 		RegisterPair.BC, RegisterPair.DE, RegisterPair.HL, RegisterPair.AF
 	};
 
-	public uk.co.skyem.projects.Z80emu.Register getRegister(Register register) {
+	public uk.co.skyem.projects.z80emu.Register getRegister(Register register) {
 		throw new RuntimeException("getRegister is not yet implemented");
 	}
 

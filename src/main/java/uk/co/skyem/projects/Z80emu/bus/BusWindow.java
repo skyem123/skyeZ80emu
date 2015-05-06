@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu.bus;
+package uk.co.skyem.projects.z80emu.bus;
 
 public class BusWindow implements IBusDevice {
 	int upperLimit = 0;

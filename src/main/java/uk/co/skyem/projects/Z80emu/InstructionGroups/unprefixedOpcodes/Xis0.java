@@ -1,7 +1,7 @@
-package uk.co.skyem.projects.Z80emu.instructionGroups.unprefixedOpcodes;
+package uk.co.skyem.projects.z80emu.instructionGroups.unprefixedOpcodes;
 
-import uk.co.skyem.projects.Z80emu.InstructionDecoder;
-import uk.co.skyem.projects.Z80emu.instructionGroups.IOpcodeHandler;
+import uk.co.skyem.projects.z80emu.InstructionDecoder;
+import uk.co.skyem.projects.z80emu.instructionGroups.IOpcodeHandler;
 
 public class Xis0 implements IOpcodeHandler{
 	private Xis0(){}

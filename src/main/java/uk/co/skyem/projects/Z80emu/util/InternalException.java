@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu.util;
+package uk.co.skyem.projects.z80emu.util;
 
 
 public class InternalException extends RuntimeException {

@@ -1,8 +1,8 @@
-package uk.co.skyem.projects.Z80emu;
+package uk.co.skyem.projects.z80emu;
 
-import uk.co.skyem.projects.Z80emu.bus.IBusDevice;
-import uk.co.skyem.projects.Z80emu.util.buffer.AbstractByteBuffer;
-import uk.co.skyem.projects.Z80emu.util.buffer.IByteBuffer;
+import uk.co.skyem.projects.z80emu.bus.IBusDevice;
+import uk.co.skyem.projects.z80emu.util.buffer.AbstractByteBuffer;
+import uk.co.skyem.projects.z80emu.util.buffer.IByteBuffer;
 
 public class Core {
 	IBusDevice memoryBus;

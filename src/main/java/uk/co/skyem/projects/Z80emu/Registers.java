@@ -1,10 +1,10 @@
-package uk.co.skyem.projects.Z80emu;
+package uk.co.skyem.projects.z80emu;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.ArrayList;
 
-import uk.co.skyem.projects.Z80emu.Register.*;
+import uk.co.skyem.projects.z80emu.Register.*;
 
 public class Registers {
 

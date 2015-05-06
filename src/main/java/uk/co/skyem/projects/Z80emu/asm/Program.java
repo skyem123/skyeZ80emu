@@ -1,6 +1,6 @@
-package uk.co.skyem.projects.Z80emu.asm;
+package uk.co.skyem.projects.z80emu.asm;
 
-import uk.co.skyem.projects.Z80emu.util.buffer.ByteBuffer;
+import uk.co.skyem.projects.z80emu.util.buffer.ByteBuffer;
 
 import java.util.Arrays;
 import java.util.stream.Stream;

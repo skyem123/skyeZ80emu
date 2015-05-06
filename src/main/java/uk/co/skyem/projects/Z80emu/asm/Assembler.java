@@ -1,10 +1,10 @@
-package uk.co.skyem.projects.Z80emu.asm;
+package uk.co.skyem.projects.z80emu.asm;
 
-import uk.co.skyem.projects.Z80emu.asm.AssemblerException.InvalidASMDirectiveException;
-import uk.co.skyem.projects.Z80emu.asm.AssemblerException.InvalidInstructionException;
-import uk.co.skyem.projects.Z80emu.asm.Token.*;
-import uk.co.skyem.projects.Z80emu.asm.Token.Instruction;
-import uk.co.skyem.projects.Z80emu.util.InternalException;
+import uk.co.skyem.projects.z80emu.asm.AssemblerException.InvalidASMDirectiveException;
+import uk.co.skyem.projects.z80emu.asm.AssemblerException.InvalidInstructionException;
+import uk.co.skyem.projects.z80emu.asm.Token.*;
+import uk.co.skyem.projects.z80emu.asm.Token.Instruction;
+import uk.co.skyem.projects.z80emu.util.InternalException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
