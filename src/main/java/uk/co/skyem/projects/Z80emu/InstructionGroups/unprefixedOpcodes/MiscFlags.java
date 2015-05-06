@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu.instructionGroups.unprefixedOpcodes;
+package uk.co.skyem.projects.z80emu.instructionGroups.unprefixedOpcodes;
 
 public class MiscFlags {
 }

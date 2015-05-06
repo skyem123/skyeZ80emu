@@ -1,15 +1,12 @@
-package uk.co.skyem.projects.Z80emu.asm;
+package uk.co.skyem.projects.z80emu.asm;
 
-import com.sun.org.apache.xpath.internal.Arg;
-import uk.co.skyem.projects.Z80emu.Register;
-import uk.co.skyem.projects.Z80emu.Registers;
+import uk.co.skyem.projects.z80emu.Register;
+import uk.co.skyem.projects.z80emu.Registers;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class Arguments {
 

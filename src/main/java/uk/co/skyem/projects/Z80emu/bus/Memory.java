@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu.bus;
+package uk.co.skyem.projects.z80emu.bus;
 
 public class Memory extends SimpleBusDevice {
 	private byte[] storage;

@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu.util;
+package uk.co.skyem.projects.z80emu.util;
 
 import javax.swing.*;
 import javax.swing.text.*;

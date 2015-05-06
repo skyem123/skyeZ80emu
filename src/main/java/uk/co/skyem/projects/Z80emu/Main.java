@@ -1,13 +1,10 @@
-package uk.co.skyem.projects.Z80emu;
+package uk.co.skyem.projects.z80emu;
 
-import uk.co.skyem.projects.Z80emu.asm.Assembler;
-import uk.co.skyem.projects.Z80emu.bus.Bus;
-import uk.co.skyem.projects.Z80emu.bus.Memory;
-import uk.co.skyem.projects.Z80emu.bus.SimpleIO;
-import uk.co.skyem.projects.Z80emu.util.Console;
+import uk.co.skyem.projects.z80emu.bus.Bus;
+import uk.co.skyem.projects.z80emu.bus.Memory;
+import uk.co.skyem.projects.z80emu.bus.SimpleIO;
+import uk.co.skyem.projects.z80emu.util.Console;
 
-import java.util.Arrays;
-import java.util.Scanner;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 

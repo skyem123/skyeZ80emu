@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu;
+package uk.co.skyem.projects.z80emu;
 
 public class Flags {
 

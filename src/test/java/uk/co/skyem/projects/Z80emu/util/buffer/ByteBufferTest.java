@@ -1,7 +1,7 @@
-package uk.co.skyem.projects.Z80emu.util.buffer;
+package uk.co.skyem.projects.z80emu.util.buffer;
 
 import org.junit.Test;
-import uk.co.skyem.projects.Z80emu.util.buffer.AbstractByteBuffer.Endian;
+import uk.co.skyem.projects.z80emu.util.buffer.AbstractByteBuffer.Endian;
 
 import java.util.Map;
 import java.util.Random;

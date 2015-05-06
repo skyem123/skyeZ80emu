@@ -1,4 +1,4 @@
-package uk.co.skyem.projects.Z80emu.asm;
+package uk.co.skyem.projects.z80emu.asm;
 
 abstract class Token {
 
