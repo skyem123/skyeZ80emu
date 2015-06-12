@@ -5,7 +5,7 @@ jdk: oraclejdk8
 sudo: false
 
 install:
-  - chmod +x gradlw
+  - chmod +x gradlew
 
 script:
   #- ./gradlew --continue check javadoc jacocoTestReport
