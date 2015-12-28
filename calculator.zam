@@ -1,11 +1,22 @@
 ; RPN Z80 Calculator
 ; Designed for Skye Electronics computers
-; example syntax: 5 5 +
+; Compile using z80asm
+; example syntax: 5 5 + =A A? A 1 + =A A? #
+; numeric: push number to stack
+; +: add two numbers on stack
+; =(var): pop number and set variable
+; (var): pop number to read variable
+; ?: pop number to show variable on screen
 ; remember: M and P are sign conditions, PE and PO are the parity conditions
+org 0x0000
+jp readToken
+variables:
+defs 26, 0
 readToken:
 in A, (0x00)
 readTokenIn:
 call classWhitespace
+; --- TOKEN PARSER / RUNNER ---
 jr z, readToken
 cp '0'
 jp m, notNumeric
@@ -21,11 +32,11 @@ sub 0x30
 push af
 in A, (0x00)
 call classWhitespace
-jr z, numericEnd
+jr z, readTokenIn
 cp '0'
-jp m, numericEnd
+jp m, readTokenIn
 cp ':'
-jp p, numericEnd
+jp p, readTokenIn
 ; ok, so it's a digit
 ld B, A
 pop af
@@ -42,9 +53,6 @@ add C
 ; A: current value (*10'd ready for the next one)
 ; this is exactly addNum's signature, so back up we go
 jr addNum
-numericEnd:
-; Number is now on stack, A currently contains the offending char
-jp readTokenIn
 notNumeric:
 cp '+'
 jr nz, notPlus
@@ -60,33 +68,71 @@ push AF
 jp tokenOk
 
 notPlus:
-cp '='
-jr nz, notEq
+cp '?'
+jr nz, notQuery
 
-; = routine
+; ? routine
 call checkStack
 pop af
 call dispNum
+ld A, '.'
+out (0x00), A
 jp tokenOk
 
-notEq:
-cp 'H'
+notQuery:
+cp '#'
 jr nz, notHalt
+
+; HALT routine
 halt
+jp tokenOk
+
 notHalt:
-; unknown token
+call classVariable
+jp nc, notVariable
+
+; Variable routine
+ld ixh, 0
+ld ixl, a
+ld a, (ix + variables)
+push af
+jp readToken
+
+notVariable:
+cp '='
+jp nz, notWrite
+
+; = routine
+in A, (0x00)
+call classVariable
+jp nc, syntaxError
+ld ixh, 0
+ld ixl, a
+call checkStack
+pop af
+ld (ix + variables), a
+jp readToken
+
+notWrite:
+; --- END TOKEN PARSER / RUNNER ---
+syntaxError:
 ld A, '!'
 out (0x00), A
 jr endResponse
 tokenOk:
 ld A, 'K'
 out (0x00), A
+; we're going to endResponse anyway, check if stack is empty for user
+call checkStack
 endResponse:
 ld A, 10
 out (0x00), A
 jp readToken
 
+; -- SUBROUTINES --
+
 ; A must be a char
+; destroys flags
 ; result: Zero flag if whitespace
 classWhitespace:
 cp ' '
@@ -94,6 +140,16 @@ ret z
 cp 10
 ret z
 cp 13
+ret
+
+; A must be a char
+; destroys flags
+; result: Carry flag if variable
+classVariable:
+cp 'A' ; carry true means value is under 'A'
+ccf ; invert because we have to return with carry false
+ret nc
+cp '[' ; Z + 1, carry if value is under, not carry otherwise
 ret
 
 ; -- ROUTINES --

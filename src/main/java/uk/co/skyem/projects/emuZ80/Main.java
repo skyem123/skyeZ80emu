@@ -28,22 +28,6 @@ public class Main {
 		return Integer.toHexString(data);
 	}
 
-	public static String toHexString(long data) {
-		return Long.toHexString(data);
-	}
-
-	public static String toBinString(byte data) {
-		return Integer.toBinaryString(Byte.toUnsignedInt(data));
-	}
-
-	public static String toBinString(short data) {
-		return Integer.toBinaryString(Short.toUnsignedInt(data));
-	}
-
-	public static String toBinString(int data) {
-		return Integer.toBinaryString(data);
-	}
-
 	public static void main(String[] args) throws Exception {
 		Logger logger = Logger.getGlobal();
 		// cool, but loading fonts takes time

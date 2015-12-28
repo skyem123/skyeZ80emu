@@ -100,6 +100,10 @@ public class UnprefixedInstruction extends Instruction {
 								throw new UnsupportedOperationException("Unprefixed / x=3, z=3, y=" + splitInstruction.y + " NYI");
 						}
 						break;
+					case 4:
+						short targ = splitInstruction.getShortInc();
+						instructionDecoder.pushWord(splitInstruction.position);
+						return targ;
 					case 5:
 						if (!splitInstruction.q) {
 							// PUSH rp2[p]
@@ -108,7 +112,7 @@ public class UnprefixedInstruction extends Instruction {
 							switch (splitInstruction.p) {
 								case 0:
 									// CALL nn
-									short targ = splitInstruction.getShortInc();
+									targ = splitInstruction.getShortInc();
 									instructionDecoder.pushWord(splitInstruction.position);
 									return targ;
 								default:
@@ -118,6 +122,9 @@ public class UnprefixedInstruction extends Instruction {
 						break; // NOTE: Remove comment once there's an instruction that doesn't return or throw
 					case 6:
 						return aluImmediate.runOpcode(splitInstruction);
+					case 7:
+						instructionDecoder.pushWord(splitInstruction.position);
+						return (short) (splitInstruction.y << 3);
 					default:
 						throw new UnsupportedOperationException("Unprefixed / x=3, z=" + splitInstruction.z + " NYI");
 				}
