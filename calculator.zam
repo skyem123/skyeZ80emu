@@ -1,5 +1,7 @@
 ; RPN Z80 Calculator
 ; Designed for Skye Electronics computers
+; NOTE: If you're putting this into ROM,
+; get rid of the VARIABLES label or pad it out.
 ; Compile using z80asm
 ; example syntax: 5 5 + =A A? A 1 + =A A? #
 ; numeric: push number to stack
@@ -9,9 +11,6 @@
 ; ?: pop number to show variable on screen
 ; remember: M and P are sign conditions, PE and PO are the parity conditions
 org 0x0000
-jp readToken
-variables:
-defs 26, 0
 readToken:
 in A, (0x00)
 readTokenIn:
@@ -91,10 +90,13 @@ notHalt:
 call classVariable
 jp nc, notVariable
 
-; Variable routine
-ld ixh, 0
-ld ixl, a
-ld a, (ix + variables)
+; Variable routine. A is var, ASCII - let's fix that first
+sub 'A'
+ld hl, VARIABLES
+ld bc, 0
+ld c, a
+add hl, bc
+ld a, (hl)
 push af
 jp readToken
 
@@ -106,12 +108,20 @@ jp nz, notWrite
 in A, (0x00)
 call classVariable
 jp nc, syntaxError
-ld ixh, 0
-ld ixl, a
+sub 'A'
+; a is now 0-25
+ld hl, VARIABLES
+ld b, 0
+ld c, a
+add hl, bc
+; checkStack destroys A, H, L.
+; What can we do?
+exx
 call checkStack
+exx
 pop af
-ld (ix + variables), a
-jp readToken
+ld (hl), a
+jp tokenOk
 
 notWrite:
 ; --- END TOKEN PARSER / RUNNER ---
@@ -150,6 +160,7 @@ cp 'A' ; carry true means value is under 'A'
 ccf ; invert because we have to return with carry false
 ret nc
 cp '[' ; Z + 1, carry if value is under, not carry otherwise
+ret nc
 ret
 
 ; -- ROUTINES --
@@ -216,3 +227,5 @@ dispNumMain:
 ld a, c
 out (0x00), a
 ret
+VARIABLES:
+defb 123
