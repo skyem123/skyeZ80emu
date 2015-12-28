@@ -64,7 +64,7 @@ call checkStack
 pop af
 add B
 push AF
-jp tokenOk
+jr tokenOk
 
 notPlus:
 cp '?'
@@ -76,7 +76,7 @@ pop af
 call dispNum
 ld A, '.'
 out (0x00), A
-jp tokenOk
+jr tokenOk
 
 notQuery:
 cp '#'
@@ -84,11 +84,11 @@ jr nz, notHalt
 
 ; HALT routine
 halt
-jp tokenOk
+jr tokenOk
 
 notHalt:
 call classVariable
-jp nc, notVariable
+jr nc, notVariable
 
 ; Variable routine. A is var, ASCII - let's fix that first
 sub 'A'
@@ -98,16 +98,16 @@ ld c, a
 add hl, bc
 ld a, (hl)
 push af
-jp readToken
+jr readToken
 
 notVariable:
 cp '='
-jp nz, notWrite
+jr nz, notWrite
 
 ; = routine
 in A, (0x00)
 call classVariable
-jp nc, syntaxError
+jr nc, syntaxError
 sub 'A'
 ; a is now 0-25
 ld hl, VARIABLES
@@ -121,7 +121,7 @@ call checkStack
 exx
 pop af
 ld (hl), a
-jp tokenOk
+jr tokenOk
 
 notWrite:
 ; --- END TOKEN PARSER / RUNNER ---
@@ -197,7 +197,7 @@ divMod10:
 ld b, 0
 divMod10Loop:
 sub 10
-jp c, divMod10Correct ; borrow (Note: used to check for Negative, but that's signed)
+jr c, divMod10Correct ; borrow (Note: used to check for Negative, but that's signed)
                       ; - we're under, need to correct
 inc b
 ret z ;l == 0 - we just inc'd B, we can return now
@@ -228,4 +228,4 @@ ld a, c
 out (0x00), a
 ret
 VARIABLES:
-defb 123
+defs 26, 0
