@@ -1,4 +1,6 @@
 ; RPN Z80 Calculator
+; NOTE: This is used in the FullSystemTest. It's all well and good if single instructions work,
+;       but unless the thing as a whole runs, then all the little instructions in the world will not save you.
 ; Designed for Skye Electronics computers
 ; NOTE: If you're putting this into ROM,
 ; get rid of the VARIABLES label or pad it out.
