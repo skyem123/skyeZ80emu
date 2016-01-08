@@ -125,6 +125,10 @@ public class InstructionDecoder {
 				ins.index = IndexPrefix.None; // future accesses in the same instruction are not affected.
 				// why & 0xFFFF? Oracle JVMs don't like casting to short, THAT'S WHY
 				return new MemoryRegister8(alu.memRouter, (short)((reg.getData() + Byte.toUnsignedInt(ofs)) & 0xFFFF));
+			case I:
+				return rawRegisters.REG_I;
+			case R:
+				return rawRegisters.REG_R;
 		}
 		throw new RuntimeException("This shouldn't happen / get here.");
 	}
@@ -212,6 +216,23 @@ public class InstructionDecoder {
 		return (short) (((rawRegisters.REG_A.getData() << 8) & 0xFF00) | (immediate & 0xFF));
 	}
 
+	// Handles EI/DI. DI takes effect immediately,
+	// while EI takes effect after the end of the next instruction.
+	// (In other words, you actually want EI to go before the last instruction of your EI/DI block if possible.
+	//  This makes quite a lot more sense when you're actually being interrupted and you don't want a meta-interrupt.)
+	public void specialExceptionDEI(boolean b) {
+		if (!b) {
+			rawRegisters.IFF1 = false;
+			rawRegisters.IFF2 = false;
+		} else {
+			rawRegisters.IFF_SETTING = true;
+		}
+	}
+
+	public void setInterruptMode(byte y) {
+		throw new UnsupportedOperationException("IM instruction not operational");
+	}
+
 	/*
 	 * ----------END Things Instructions Should Use
 	 */
@@ -220,7 +241,8 @@ public class InstructionDecoder {
 	// HL is (HL)
 	// TODO: Use actual registers instead? Enum has link to registers?
 	public enum Register {
-		B, C, D, E, H, L, HL, A
+		B, C, D, E, H, L, HL, A,
+		I, R, // registers not used in the register table, but this class is a gateway
 	}
 
 	public static final Register[] registerTable = {

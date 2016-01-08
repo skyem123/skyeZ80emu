@@ -84,6 +84,7 @@ public class UnprefixedInstruction extends Instruction {
 							case 0:
 								// JP nn
 								return splitInstruction.getShortInc();
+							//   1 : CB Prefix
 							case 2:
 								// OUT A, (n)
 								// the non-extended instructions don't alter flags
@@ -95,6 +96,30 @@ public class UnprefixedInstruction extends Instruction {
 								// the non-extended instructions don't alter flags
 								reg = instructionDecoder.getRegister(InstructionDecoder.Register.A, splitInstruction);
 								reg.setData(instructionDecoder.alu.ioRouter.getByte(instructionDecoder.getIOAddress_A(splitInstruction.getByteInc())));
+								break;
+							case 4:
+								// EX (SP), HL
+								Register.Register16 mainPair = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
+								short stackPointer = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.SP, splitInstruction).getData();
+								short mainValue = mainPair.getData();
+								mainPair.setData(instructionDecoder.alu.memRouter.getWord(stackPointer));
+								instructionDecoder.alu.memRouter.putWord(stackPointer, mainValue);
+								break;
+							case 5:
+								// EX DE, HL
+								mainPair = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
+								Register.Register16 exPair = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.DE, splitInstruction);
+								mainValue = mainPair.getData();
+								mainPair.setData(exPair);
+								exPair.setData(mainValue);
+								break;
+							case 6:
+								// DI
+								instructionDecoder.specialExceptionDEI(false);
+								break;
+							case 7:
+								// EI
+								instructionDecoder.specialExceptionDEI(true);
 								break;
 							default:
 								throw new UnsupportedOperationException("Unprefixed / x=3, z=3, y=" + splitInstruction.y + " NYI");
