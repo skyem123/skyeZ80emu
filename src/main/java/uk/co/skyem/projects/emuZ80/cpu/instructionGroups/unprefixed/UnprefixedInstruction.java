@@ -67,6 +67,12 @@ public class UnprefixedInstruction extends Instruction {
 								case 1:
 									instructionDecoder.specialExceptionEXX();
 									break;
+								case 2:
+									return instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction).getData();
+								case 3:
+									Register.Register16 hl = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
+									instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.SP, splitInstruction).setData(hl);
+									break;
 								default:
 									throw new UnsupportedOperationException("Unprefixed / x=3, z=1, p=" + splitInstruction.p + " NYI");
 							}

@@ -52,9 +52,11 @@ public class ExtendedInstruction extends Instruction {
 						}
 						break;
 					case 6:
+						// IM [y]
 						instructionDecoder.setInterruptMode(splitInstruction.y);
 						break;
 					case 7:
+						// special loads!
 						return specialLoads.runOpcode(splitInstruction);
 					default:
 						throw new UnsupportedOperationException("Extended Instruction X 1 Z " + splitInstruction.z + " NYI");

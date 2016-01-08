@@ -38,7 +38,20 @@ The emulated Z80 CPU supports these instructions:
 |    | 0x37 |SCF       |Sets the carry flag.                                                  |Carry flag is set. Addition / subtraction flag is reset. Half-carry flag is reset.     |
 |    | 0x3F |CCF       |Inverts the carry flag.                                               |Carry is inverted. Addition / subtraction is reset. Half-carry is old carry.           |
 
-adc *might* work, it's basically add but with the carry flag, and that should be working.
-Not completely tested though - only tested: adc A, (HL)
+###Extended instructions###
+
+Note that all unprefixed instructions except for the BIT instruction/group are implemented, but not all of these are fully tested!
+As for extended instructions, most if not all are untested, and most aren't even implemented.
+
+|Subcode      |Mnemonic  |What it does                                                               |Effect on Flags                                                                        |
+|-------------|----------|---------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+|EX/0x*(4-7)*A|ADC HL, rp|Adds register pair to HL, with carry.                                      |Flags same as an ADC on the upper byte after an ADC on the lower byte.                 |
+|EX/0x*(4-7)*2|SBC HL, rp|Subtracts register pair from HL, with carry.                               |Flags same as an SBC on the upper byte after an SBC on the lower byte.                 |
+|EX/0x*(4-7)*B|LD rp,(nn)|Loads memory address in 16-bit immediate into register pair.               |No effect.                                                                             |
+|EX/0x*(4-7)*3|LD (nn),rp|Loads register pair into memory address in 16-bit immediate.               |No effect.                                                                             |
+|EX/0x46 or 66|IM 0      |Sets interrupt mode 0.                                                     |No effect.                                                                             |
+|EX/0x56 or 76|IM 1      |Sets interrupt mode 1.                                                     |No effect.                                                                             |
+|EX/0x4E or 6E|IM 0/1    |Sets interrupt mode 0/1 (undocumented).                                    |No effect.                                                                             |
+|EX/0x5E or 7E|IM 2      |Sets interrupt mode 2.                                                     |No effect.                                                                             |
 
 ##Assembler##
