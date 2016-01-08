@@ -22,42 +22,10 @@ public class ALU {
 		flags = flag;
 	}
 
-	/**
-	 * Rotates a long.
-	 *
-	 * @param data       The long to be rotated.
-	 * @param amount     The amount to rotate the byte by, if greater than 0, rotate right, if less than 0, rotate left.
-	 * @param dataLength The length of the data. If 0, assumes long length (65 bits).
-	 * @return The rotated byte.
+	/*
+	 * Note: a commented rotate function is at https://gist.github.com/skyem123/a6f912af97f25ea8d7e2
 	 */
-	// TODO: optimise?
-	public static long rotate(long data, int dataLength, int amount) {
-		if (dataLength == 0) dataLength = Long.SIZE;
-		if (amount > 0) {
-			// Rotate Right
-			// Shift the whole thing right.
-			long rotated = data >>> amount;
-			// Get the chopped off bits and move them.
-			long removed = data << dataLength - amount;
-			// stick the chopped off bits back on.
-			rotated = rotated | removed;
-			return rotated;
-		} else if (amount < 0) {
-			amount = Math.abs(amount);
-			// Rotate Left
-			// Shift the whole thing left.
-			long rotated = data << amount;
-			// Get the chopped off bits and move them.
-			long removed = data >>> dataLength - amount;
-			// stick the chopped off bits back on.
-			rotated = rotated | removed;
-			return rotated;
-		} else {
-			// No Rotation
-			return data;
-		}
-	}
-
+	
 	/**
 	 * Rotates an integer.
 	 *
@@ -78,7 +46,7 @@ public class ALU {
 			return data;
 		}
 	}
-
+	
 	/**
 	 * Rotates a short.
 	 *
@@ -89,15 +57,8 @@ public class ALU {
 	 */
 	public static short rotate(short data, int dataLength, int amount) {
 		if (dataLength == 0) dataLength = Short.SIZE;
-		if (amount > 0) {
-			return (short) ((data >>> amount) | (data << dataLength - amount));
-		} else if (amount < 0) {
-			amount = Math.abs(amount);
-			return (short) ((data << amount) | (data >>> dataLength - amount));
-		} else {
-			// No Rotation
-			return data;
-		}
+		if (amount != 0) return (short)rotate(Short.toUnsignedInt(data), dataLength, amount);
+		else return data;
 	}
 
 	/**
@@ -110,15 +71,8 @@ public class ALU {
 	 */
 	public static byte rotate(byte data, int dataLength, int amount) {
 		if (dataLength == 0) dataLength = Byte.SIZE;
-		if (amount > 0) {
-			return (byte) ((data >>> amount) | (data << dataLength - amount));
-		} else if (amount < 0) {
-			amount = Math.abs(amount);
-			return (byte) ((data << amount) | (data >>> dataLength - amount));
-		} else {
-			// No Rotation
-			return data;
-		}
+		if (amount != 0) return (byte)rotate(Byte.toUnsignedInt(data), dataLength, amount);
+		else return data;
 	}
 
 	// NOTE: These 5 functions are 0-based
