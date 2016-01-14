@@ -2,9 +2,11 @@ package uk.co.skyem.projects.emuZ80.cpu.instructionGroups.unprefixed;
 
 import uk.co.skyem.projects.emuZ80.cpu.InstructionDecoder;
 import uk.co.skyem.projects.emuZ80.cpu.Register;
+import uk.co.skyem.projects.emuZ80.cpu.instructionGroups.BitInstruction;
 import uk.co.skyem.projects.emuZ80.cpu.instructionGroups.Instruction;
 
 public class UnprefixedInstruction extends Instruction {
+
 	public UnprefixedInstruction(InstructionDecoder instructionDecoder) {
 		super(instructionDecoder);
 	}
@@ -22,6 +24,7 @@ public class UnprefixedInstruction extends Instruction {
 	ALURegister aluRegister = new ALURegister(instructionDecoder);
 	// x == 3
 	ALUImmediate aluImmediate = new ALUImmediate(instructionDecoder);
+	BitInstruction bitInstruction = new BitInstruction(instructionDecoder);
 
 	@Override
 	public short runOpcode(InstructionDecoder.SplitInstruction splitInstruction) {
@@ -90,7 +93,8 @@ public class UnprefixedInstruction extends Instruction {
 							case 0:
 								// JP nn
 								return splitInstruction.getShortInc();
-							//   1 : CB Prefix
+							case 1:
+								return bitInstruction.runOpcode(splitInstruction);
 							case 2:
 								// OUT A, (n)
 								// the non-extended instructions don't alter flags
@@ -152,8 +156,10 @@ public class UnprefixedInstruction extends Instruction {
 						}
 						break; // NOTE: Remove comment once there's an instruction that doesn't return or throw
 					case 6:
+						// ALU Immediate
 						return aluImmediate.runOpcode(splitInstruction);
 					case 7:
+						// RST (some number)
 						instructionDecoder.pushWord(splitInstruction.position);
 						return (short) (splitInstruction.y << 3);
 					default:

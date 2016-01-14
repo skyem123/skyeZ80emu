@@ -17,6 +17,7 @@ public class IndirectLoad extends Instruction {
 
 	@Override
 	public short runOpcode(InstructionDecoder.SplitInstruction splitInstruction) {
+		// NOTE: Be careful. This code is too generic for it's own good, getting (HL) and HL confused is easy
 		Register register;
 		short address;
 
@@ -31,7 +32,7 @@ public class IndirectLoad extends Instruction {
 				address = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.DE, splitInstruction).getData();
 				break;
 			case 2:
-				register = instructionDecoder.getRegister(InstructionDecoder.Register.HL, splitInstruction);
+				register = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
 				address = splitInstruction.getShortInc();
 				break;
 			case 3:
@@ -42,8 +43,9 @@ public class IndirectLoad extends Instruction {
 				throw new UnsupportedOperationException("We should never be here.");
 		}
 
-		if (splitInstruction.q) {
+		if (!splitInstruction.q) {
 			// Load contents of register into memory location
+			// example: q=0	p=0	LD (BC), A
 			if (register instanceof Register8) {
 				alu.memoryLoad8(address, (Register8) register);
 			} else if (register instanceof Register16) {
@@ -51,6 +53,7 @@ public class IndirectLoad extends Instruction {
 			}
 		} else {
 			// Load data at memory location into register
+			// example: q=1	p=0	LD A, (BC)
 			if (register instanceof Register8) {
 				alu.indirectLoad8((Register8) register, address);
 			} else if (register instanceof Register16) {

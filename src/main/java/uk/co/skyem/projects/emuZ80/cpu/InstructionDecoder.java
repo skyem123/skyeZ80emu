@@ -230,7 +230,7 @@ public class InstructionDecoder {
 	}
 
 	public void setInterruptMode(byte y) {
-		throw new UnsupportedOperationException("IM instruction not operational");
+		rawRegisters.interruptMode = y;
 	}
 
 	/*
@@ -431,6 +431,12 @@ public class InstructionDecoder {
 	// This is the only thing that should ever write to programCounter.
 
 	public void step() {
+		if (rawRegisters.IFF_SETTING) {
+			rawRegisters.IFF1 = true;
+			rawRegisters.IFF2 = true;
+			rawRegisters.IFF_SETTING = false;
+		}
+
 		short position = rawRegisters.getProgramCounter();
 		short newPosition = runOpcode(decode(position, alu.memRouter));
 		rawRegisters.programCounter.setData(newPosition);

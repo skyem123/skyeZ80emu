@@ -43,7 +43,7 @@ public class ExtendedInstruction extends Instruction {
 					case 3:
 						regp1 = instructionDecoder.getRegisterPair(InstructionDecoder.registerPairTable1[splitInstruction.p], splitInstruction);
 						short addr = splitInstruction.getShortInc();
-						if (splitInstruction.q) {
+						if (!splitInstruction.q) {
 							// LD (nn), rp[p]
 							instructionDecoder.alu.memRouter.putWord(addr, regp1.getData());
 						} else {
@@ -77,6 +77,6 @@ public class ExtendedInstruction extends Instruction {
 			default:
 				throw new UnsupportedOperationException("Extended Instruction X = " + splitInstruction.x + " NYI");
 		}
-		return unprefixed.runOpcode(splitInstruction);
+		return splitInstruction.position;
 	}
 }

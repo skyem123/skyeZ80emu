@@ -95,4 +95,15 @@ public class Core {
 		return registers.halted;
 	}
 
+	public void interrupt() {
+		if (registers.IFF1) {
+			registers.IFF1 = false;
+			switch (registers.interruptMode) {
+				default:
+					throw new UnsupportedOperationException("Unknown interrupt mode " + registers.interruptMode);
+			}
+		} else {
+			// masked!
+		}
+	}
 }

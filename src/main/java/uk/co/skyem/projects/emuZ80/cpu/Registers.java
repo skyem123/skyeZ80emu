@@ -20,6 +20,7 @@ import uk.co.skyem.projects.emuZ80.cpu.Register.*;
 public class Registers {
 
 	protected List<Register> registers = new ArrayList<>();
+	public byte interruptMode = 0;
 
 	public Register getRegister(int register) {
 		return registers.get(register);
@@ -118,6 +119,10 @@ public class Registers {
 	public void clear() {
 		halted = false;
 		registers.forEach(Register::clear);
+		interruptMode = 0;
+		IFF1 = false;
+		IFF2 = false;
+		IFF_SETTING = false;
 	}
 
 	public short getProgramCounter() {
