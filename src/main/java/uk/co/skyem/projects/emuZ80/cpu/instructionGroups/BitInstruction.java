@@ -64,7 +64,7 @@ public class BitInstruction extends Instruction {
 				true, true,//E
 				true, true,//F
 		};
-		byte result = executeBitOp(subOp, extraFlag, target.getData());
+		byte result = (byte) executeBitOp(subOp, extraFlag, Byte.toUnsignedInt(target.getData()));
 		if (opsThatCauseWrites[(subOp << 1) + (extraFlag ? 1 : 0)]) {
 			// NOTE: Is copy-to-both the correct behavior?
 			target.setData(result);
@@ -78,17 +78,74 @@ public class BitInstruction extends Instruction {
 		return splitInstruction.position;
 	}
 
-	private byte executeBitOp(byte subOp, boolean extraFlag, byte data) {
+	// NOTE: This function works with unsigned bytes.
+	// All outputs must be & 0xFF if that hasn't been done already.
+	private int executeBitOp(byte subOp, boolean extraFlag, int data) {
 		int affectedBit = ((subOp & 3) << 1) | (extraFlag ? 1 : 0);
+		// used for rotate operations
+		boolean highestBit = ((data & 0x80) != 0);
+		boolean lowestBit = ((data & 0x01) != 0);
+		boolean carry = instructionDecoder.alu.flags.getFlag(Flags.CARRY);
 		switch (subOp) {
-			// BIT (TODO: value of P/V)
+			// R(L/R)C : rotates left, copying highest bit to both carry and bit 0
+			case 0x00:
+				if (!extraFlag) {
+					// RLC
+					data = (((data << 1) | (highestBit ? 1 : 0)) & 0xFF);
+					instructionDecoder.alu.flags.setFlag(Flags.CARRY, highestBit);
+				} else {
+					// RRC
+					data = (((data >> 1) | (lowestBit ? 128 : 0)) & 0xFF);
+					instructionDecoder.alu.flags.setFlag(Flags.CARRY, lowestBit);
+				}
+				instructionDecoder.alu.flags.setFlag(Flags.ADD_SUB, false);
+				instructionDecoder.alu.flags.setFlag(Flags.PARITY_OVERFLOW, instructionDecoder.alu.getParity((byte) data));
+				instructionDecoder.alu.flags.setFlag(Flags.HALF_CARRY, false);
+				instructionDecoder.alu.flags.setFlag(Flags.ZERO, data == 0);
+				instructionDecoder.alu.flags.setFlag(Flags.SIGN, (data & 0x80) != 0);
+				return data;
+			// R(L/R) : Rotates left through carry - copying highest bit to carry and carry to 0.
+			case 0x01:
+				if (!extraFlag) {
+					data = (((data << 1) | (carry ? 1 : 0)) & 0xFF);
+					instructionDecoder.alu.flags.setFlag(Flags.CARRY, highestBit);
+				} else {
+					data = (((data >> 1) | (carry ? 128 : 0)) & 0xFF);
+					instructionDecoder.alu.flags.setFlag(Flags.CARRY, lowestBit);
+				}
+				instructionDecoder.alu.flags.setFlag(Flags.ADD_SUB, false);
+				instructionDecoder.alu.flags.setFlag(Flags.PARITY_OVERFLOW, instructionDecoder.alu.getParity((byte) data));
+				instructionDecoder.alu.flags.setFlag(Flags.HALF_CARRY, false);
+				instructionDecoder.alu.flags.setFlag(Flags.ZERO, data == 0);
+				instructionDecoder.alu.flags.setFlag(Flags.SIGN, (data & 0x80) != 0);
+				return data;
+			// S(L/R)L : Has slightly different behavior depending on direction.
+			case 0x03:
+				if (!extraFlag) {
+					data = (((data << 1) | 1) & 0xFF);
+					instructionDecoder.alu.flags.setFlag(Flags.CARRY, highestBit);
+				} else {
+					data = ((data >> 1) & 0x7F);
+					instructionDecoder.alu.flags.setFlag(Flags.CARRY, lowestBit);
+				}
+				instructionDecoder.alu.flags.setFlag(Flags.ADD_SUB, false);
+				instructionDecoder.alu.flags.setFlag(Flags.PARITY_OVERFLOW, instructionDecoder.alu.getParity((byte) data));
+				instructionDecoder.alu.flags.setFlag(Flags.HALF_CARRY, false);
+				instructionDecoder.alu.flags.setFlag(Flags.ZERO, data == 0);
+				instructionDecoder.alu.flags.setFlag(Flags.SIGN, (data & 0x80) != 0);
+				return data;
+			// BIT
 			case 0x04:
 			case 0x05:
 			case 0x06:
 			case 0x07:
-				instructionDecoder.alu.flags.setFlag(Flags.SIGN, false);
+				// http://www.z80.info/z80sflag.htm
+				// BIT n, r
+				instructionDecoder.alu.flags.setFlag(Flags.ADD_SUB, false);
 				instructionDecoder.alu.flags.setFlag(Flags.HALF_CARRY, true);
 				instructionDecoder.alu.flags.setFlag(Flags.ZERO, (data & (1 << affectedBit)) == 0);
+				instructionDecoder.alu.flags.setFlag(Flags.PARITY_OVERFLOW, (data & (1 << affectedBit)) == 0);
+				instructionDecoder.alu.flags.setFlag(Flags.SIGN, (affectedBit == 7) && (data >= 0x80));
 				return data;
 			// RES
 			case 0x08:

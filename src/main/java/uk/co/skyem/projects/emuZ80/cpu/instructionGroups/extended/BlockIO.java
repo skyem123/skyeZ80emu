@@ -23,11 +23,10 @@ public class BlockIO extends Instruction {
 		Register.Register16 hlp = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
 		Register.Register16 bcp = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.BC, splitInstruction);
 		Register.Register16 dep = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.DE, splitInstruction);
-		instructionDecoder.alu.flags.setFlag(Flags.SIGN, splitInstruction.z == 0);
+		instructionDecoder.alu.flags.setFlag(Flags.ADD_SUB, splitInstruction.z == 0);
 		switch (splitInstruction.z) {
 			case 0:
 				// LDI/LDIR/LDD/LDDR
-				System.out.println(dep.getData() + ":" + hlp.getData());
 				instructionDecoder.alu.memRouter.putByte(dep.getData(), instructionDecoder.alu.memRouter.getByte(hlp.getData()));
 				if (decrement) {
 					hlp.decrement();

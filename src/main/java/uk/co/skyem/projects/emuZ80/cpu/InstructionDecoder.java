@@ -207,8 +207,10 @@ public class InstructionDecoder {
 	// Note that this; http://www.z80.info/zip/z80-documented.pdf
 	// says: The INI/INIR/IND/INDR instructions use BC after decrementing B, and the
 	//       OUTI/OTIR/OUTD/OTDR instructions before.
-	public short getIOAddress_EXT(boolean ini_ind) {
-		return (short) ((rawRegisters.REG_BC.getData() - (ini_ind ? 0x10 : 0)) & 0xFFFF);
+	//       FURTHER NOTE: BC increment/decrement logic will be handled within BlockIO,
+	//                     as for IndirectIO, it'll mask out the lower 8 bits of BC.
+	public short getIOAddress_EXT() {
+		return rawRegisters.REG_BC.getData();
 	}
 
 	// Get the full IO address for in A, (*) and out A, (*)

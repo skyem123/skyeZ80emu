@@ -16,12 +16,14 @@ public class ExtendedInstruction extends Instruction {
 	public final Instruction unprefixed;
 	public final Instruction specialLoads;
 	public final Instruction blockIO;
+	public final Instruction indirectIO;
 
 	public ExtendedInstruction(InstructionDecoder instructionDecoder, Instruction unprefixedInstruction) {
 		super(instructionDecoder);
 		unprefixed = unprefixedInstruction;
 		specialLoads = new SpecialLoad(instructionDecoder);
 		blockIO = new BlockIO(instructionDecoder);
+		indirectIO = new IndirectIO(instructionDecoder);
 	}
 
 	@Override
@@ -30,6 +32,9 @@ public class ExtendedInstruction extends Instruction {
 			// actual instructions
 			case 1:
 				switch (splitInstruction.z) {
+					case 0:
+					case 1:
+						return indirectIO.runOpcode(splitInstruction);
 					case 2:
 						Register.Register16 regp1 = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
 						if (splitInstruction.q) {
@@ -53,7 +58,11 @@ public class ExtendedInstruction extends Instruction {
 						break;
 					case 6:
 						// IM [y]
-						instructionDecoder.setInterruptMode(splitInstruction.y);
+						byte[] actualModes = {
+								// 0/1 == 3
+								0, 3, 1, 2, 0, 3, 1, 2
+						};
+						instructionDecoder.setInterruptMode(actualModes[splitInstruction.y]);
 						break;
 					case 7:
 						// special loads!

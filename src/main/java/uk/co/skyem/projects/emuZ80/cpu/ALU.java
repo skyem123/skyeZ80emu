@@ -451,7 +451,8 @@ public class ALU {
 		flags.setFlag(Flags.CARRY & flagControl, false);
 	}
 
-	private boolean getParity(byte r) {
+	// this is *always* useful
+	public boolean getParity(byte r) {
 		boolean bc = true;
 		for (int i = 0; i < 8; i++)
 			if (getBit(r, i))
