@@ -95,4 +95,28 @@ public class Core {
 		return registers.halted;
 	}
 
+	public void interrupt(byte dataBus) {
+		// HALT is actually "wait for interrupt"
+		unhalt();
+		if (registers.IFF1) {
+			switch (registers.interruptMode) {
+				case 1:
+					instructionDecoder.pushWord(registers.programCounter.getData());
+					registers.programCounter.setData((short) 0x38);
+					break;
+				case 2:
+					// http://www.z80.info/interrup2.htm
+					// Bit 0 was never, ever, forced to 0.
+					instructionDecoder.pushWord(registers.programCounter.getData());
+					int data = Byte.toUnsignedInt(dataBus);
+					int addr = (Short.toUnsignedInt(registers.REG_I.getData()) << 8) + data;
+					registers.programCounter.setData(memRouter.getWord((short) (addr & 0xFFFF)));
+					break;
+				default:
+					throw new UnsupportedOperationException("Unknown interrupt mode " + registers.interruptMode);
+			}
+		} else {
+			// masked!
+		}
+	}
 }

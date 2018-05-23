@@ -124,7 +124,7 @@ public class Arguments {
 
 	private static String validateWrapperChars(String arg, int line, String... chars) throws AssemblerException {
 		for (String wrapper : chars) {
-			if (wrapper.length() == 2)
+			if (wrapper.length() != 2)
 				throw new IllegalArgumentException("Need to specify a pair of wrapper characters!");
 			if (arg.charAt(0) == wrapper.charAt(0)) {
 				if (arg.charAt(wrapper.length()) == wrapper.charAt(1)) {

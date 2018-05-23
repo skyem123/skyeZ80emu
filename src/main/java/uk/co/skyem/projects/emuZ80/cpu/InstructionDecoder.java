@@ -125,6 +125,10 @@ public class InstructionDecoder {
 				ins.index = IndexPrefix.None; // future accesses in the same instruction are not affected.
 				// why & 0xFFFF? Oracle JVMs don't like casting to short, THAT'S WHY
 				return new MemoryRegister8(alu.memRouter, (short)((reg.getData() + Byte.toUnsignedInt(ofs)) & 0xFFFF));
+			case I:
+				return rawRegisters.REG_I;
+			case R:
+				return rawRegisters.REG_R;
 		}
 		throw new RuntimeException("This shouldn't happen / get here.");
 	}
@@ -203,13 +207,32 @@ public class InstructionDecoder {
 	// Note that this; http://www.z80.info/zip/z80-documented.pdf
 	// says: The INI/INIR/IND/INDR instructions use BC after decrementing B, and the
 	//       OUTI/OTIR/OUTD/OTDR instructions before.
-	public short getIOAddress_EXT(boolean ini_ind) {
-		return (short) ((rawRegisters.REG_BC.getData() - (ini_ind ? 0x10 : 0)) & 0xFFFF);
+	//       FURTHER NOTE: BC increment/decrement logic will be handled within BlockIO,
+	//                     as for IndirectIO, it'll mask out the lower 8 bits of BC.
+	public short getIOAddress_EXT() {
+		return rawRegisters.REG_BC.getData();
 	}
 
 	// Get the full IO address for in A, (*) and out A, (*)
 	public short getIOAddress_A(byte immediate) {
 		return (short) (((rawRegisters.REG_A.getData() << 8) & 0xFF00) | (immediate & 0xFF));
+	}
+
+	// Handles EI/DI. DI takes effect immediately,
+	// while EI takes effect after the end of the next instruction.
+	// (In other words, you actually want EI to go before the last instruction of your EI/DI block if possible.
+	//  This makes quite a lot more sense when you're actually being interrupted and you don't want a meta-interrupt.)
+	public void specialExceptionDEI(boolean b) {
+		if (!b) {
+			rawRegisters.IFF1 = false;
+			rawRegisters.IFF2 = false;
+		} else {
+			rawRegisters.IFF_SETTING = true;
+		}
+	}
+
+	public void setInterruptMode(byte y) {
+		rawRegisters.interruptMode = y;
 	}
 
 	/*
@@ -220,7 +243,8 @@ public class InstructionDecoder {
 	// HL is (HL)
 	// TODO: Use actual registers instead? Enum has link to registers?
 	public enum Register {
-		B, C, D, E, H, L, HL, A
+		B, C, D, E, H, L, HL, A,
+		I, R, // registers not used in the register table, but this class is a gateway
 	}
 
 	public static final Register[] registerTable = {
@@ -409,6 +433,12 @@ public class InstructionDecoder {
 	// This is the only thing that should ever write to programCounter.
 
 	public void step() {
+		if (rawRegisters.IFF_SETTING) {
+			rawRegisters.IFF1 = true;
+			rawRegisters.IFF2 = true;
+			rawRegisters.IFF_SETTING = false;
+		}
+
 		short position = rawRegisters.getProgramCounter();
 		short newPosition = runOpcode(decode(position, alu.memRouter));
 		rawRegisters.programCounter.setData(newPosition);

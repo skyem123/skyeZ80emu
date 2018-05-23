@@ -2,9 +2,11 @@ package uk.co.skyem.projects.emuZ80.cpu.instructionGroups.unprefixed;
 
 import uk.co.skyem.projects.emuZ80.cpu.InstructionDecoder;
 import uk.co.skyem.projects.emuZ80.cpu.Register;
+import uk.co.skyem.projects.emuZ80.cpu.instructionGroups.BitInstruction;
 import uk.co.skyem.projects.emuZ80.cpu.instructionGroups.Instruction;
 
 public class UnprefixedInstruction extends Instruction {
+
 	public UnprefixedInstruction(InstructionDecoder instructionDecoder) {
 		super(instructionDecoder);
 	}
@@ -22,6 +24,7 @@ public class UnprefixedInstruction extends Instruction {
 	ALURegister aluRegister = new ALURegister(instructionDecoder);
 	// x == 3
 	ALUImmediate aluImmediate = new ALUImmediate(instructionDecoder);
+	BitInstruction bitInstruction = new BitInstruction(instructionDecoder);
 
 	@Override
 	public short runOpcode(InstructionDecoder.SplitInstruction splitInstruction) {
@@ -67,6 +70,12 @@ public class UnprefixedInstruction extends Instruction {
 								case 1:
 									instructionDecoder.specialExceptionEXX();
 									break;
+								case 2:
+									return instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction).getData();
+								case 3:
+									Register.Register16 hl = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
+									instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.SP, splitInstruction).setData(hl);
+									break;
 								default:
 									throw new UnsupportedOperationException("Unprefixed / x=3, z=1, p=" + splitInstruction.p + " NYI");
 							}
@@ -84,6 +93,8 @@ public class UnprefixedInstruction extends Instruction {
 							case 0:
 								// JP nn
 								return splitInstruction.getShortInc();
+							case 1:
+								return bitInstruction.runOpcode(splitInstruction);
 							case 2:
 								// OUT A, (n)
 								// the non-extended instructions don't alter flags
@@ -96,10 +107,38 @@ public class UnprefixedInstruction extends Instruction {
 								reg = instructionDecoder.getRegister(InstructionDecoder.Register.A, splitInstruction);
 								reg.setData(instructionDecoder.alu.ioRouter.getByte(instructionDecoder.getIOAddress_A(splitInstruction.getByteInc())));
 								break;
+							case 4:
+								// EX (SP), HL
+								Register.Register16 mainPair = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
+								short stackPointer = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.SP, splitInstruction).getData();
+								short mainValue = mainPair.getData();
+								mainPair.setData(instructionDecoder.alu.memRouter.getWord(stackPointer));
+								instructionDecoder.alu.memRouter.putWord(stackPointer, mainValue);
+								break;
+							case 5:
+								// EX DE, HL
+								mainPair = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.HL, splitInstruction);
+								Register.Register16 exPair = instructionDecoder.getRegisterPair(InstructionDecoder.RegisterPair.DE, splitInstruction);
+								mainValue = mainPair.getData();
+								mainPair.setData(exPair);
+								exPair.setData(mainValue);
+								break;
+							case 6:
+								// DI
+								instructionDecoder.specialExceptionDEI(false);
+								break;
+							case 7:
+								// EI
+								instructionDecoder.specialExceptionDEI(true);
+								break;
 							default:
 								throw new UnsupportedOperationException("Unprefixed / x=3, z=3, y=" + splitInstruction.y + " NYI");
 						}
 						break;
+					case 4:
+						short targ = splitInstruction.getShortInc();
+						instructionDecoder.pushWord(splitInstruction.position);
+						return targ;
 					case 5:
 						if (!splitInstruction.q) {
 							// PUSH rp2[p]
@@ -108,7 +147,7 @@ public class UnprefixedInstruction extends Instruction {
 							switch (splitInstruction.p) {
 								case 0:
 									// CALL nn
-									short targ = splitInstruction.getShortInc();
+									targ = splitInstruction.getShortInc();
 									instructionDecoder.pushWord(splitInstruction.position);
 									return targ;
 								default:
@@ -117,7 +156,12 @@ public class UnprefixedInstruction extends Instruction {
 						}
 						break; // NOTE: Remove comment once there's an instruction that doesn't return or throw
 					case 6:
+						// ALU Immediate
 						return aluImmediate.runOpcode(splitInstruction);
+					case 7:
+						// RST (some number)
+						instructionDecoder.pushWord(splitInstruction.position);
+						return (short) (splitInstruction.y << 3);
 					default:
 						throw new UnsupportedOperationException("Unprefixed / x=3, z=" + splitInstruction.z + " NYI");
 				}

@@ -107,9 +107,24 @@ public class ALU {
 		short as = a.getData();
 		short bs = b.getData();
 		// note: add8 passes the carry flag too
-		int lower = add8((byte)(as & 0xFF), (byte)(bs & 0xFF), false, 0);
-		int upper = add8((byte)((as>>8) & 0xFF), (byte)((bs>>8) & 0xFF), getBit(lower, 8), 0);
+		int lower = add8((byte) (as & 0xFF), (byte) (bs & 0xFF), carryIn, 0);
+		int upper = add8((byte) ((as >> 8) & 0xFF), (byte) ((bs >> 8) & 0xFF), getBit(lower, 8), flagControl);
 		short r = (short)((lower & 0xFF) | ((upper & 0xFF) << 8));
+		a.setData(r);
+	}
+
+	/**
+	 * Subtracts the register object b from the register object a.
+	 * Skye, if you can read this, you're more of a genius than you know.
+	 * This design of yours? Using register objects? Makes things *TONS* easier!
+	 **/
+	public void sub16Register(Register16 a, Register16 b, boolean borrowIn, int flagControl) {
+		short as = a.getData();
+		short bs = b.getData();
+		// note: add8 passes the carry flag too
+		int lower = sub8((byte) (as & 0xFF), (byte) (bs & 0xFF), borrowIn, 0);
+		int upper = sub8((byte) ((as >> 8) & 0xFF), (byte) ((bs >> 8) & 0xFF), getBit(lower, 8), flagControl);
+		short r = (short) ((lower & 0xFF) | ((upper & 0xFF) << 8));
 		a.setData(r);
 	}
 
@@ -436,7 +451,8 @@ public class ALU {
 		flags.setFlag(Flags.CARRY & flagControl, false);
 	}
 
-	private boolean getParity(byte r) {
+	// this is *always* useful
+	public boolean getParity(byte r) {
 		boolean bc = true;
 		for (int i = 0; i < 8; i++)
 			if (getBit(r, i))

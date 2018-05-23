@@ -20,6 +20,7 @@ import uk.co.skyem.projects.emuZ80.cpu.Register.*;
 public class Registers {
 
 	protected List<Register> registers = new ArrayList<>();
+	public byte interruptMode = 0;
 
 	public Register getRegister(int register) {
 		return registers.get(register);
@@ -35,7 +36,6 @@ public class Registers {
 	// NOTE: The order of this is important
 	// KEEP IN SYNC WITH ASSEMBLER/ARGUMENTS
 	public Register16 programCounter = register16();
-	public Register8 interruptVector = register8();
 	public Register8 refreshCounter = register8();
 
 	public Register16 stackPointer = register16();
@@ -60,6 +60,9 @@ public class Registers {
 	public Register8 REG_IYH = register8();
 	public Register8 REG_IYL = register8();
 
+	public Register8 REG_I = register8();
+	public Register8 REG_R = register8();
+
 	public Register16 REG_AF = register16(REG_A, flags);
 	public Register16 REG_BC = register16(REG_B, REG_C);
 	public Register16 REG_DE = register16(REG_D, REG_E);
@@ -81,6 +84,10 @@ public class Registers {
 	public Register16 REG_BCS = register16(REG_BS, REG_CS);
 	public Register16 REG_DES = register16(REG_DS, REG_ES);
 	public Register16 REG_HLS = register16(REG_HS, REG_LS);
+
+	public boolean IFF1 = false;
+	public boolean IFF2 = false;
+	public boolean IFF_SETTING = false;
 
 	public Register8 register8() {
 		Register8 register = new Register8();
@@ -112,6 +119,10 @@ public class Registers {
 	public void clear() {
 		halted = false;
 		registers.forEach(Register::clear);
+		interruptMode = 0;
+		IFF1 = false;
+		IFF2 = false;
+		IFF_SETTING = false;
 	}
 
 	public short getProgramCounter() {
